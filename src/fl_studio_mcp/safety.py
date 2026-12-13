@@ -29,6 +29,7 @@ from .protocol import (
     CMD_GET_TEMPO,
     CMD_PATTERN_GET_LENGTH,
     CMD_PLAYLIST_GET_TRACK,
+    CMD_MIXER_ROUTE_LEVEL,
 )
 
 
@@ -171,6 +172,9 @@ def take_snapshot(bridge, scope):
         info = bridge.call(CMD_MIXER_GET_ROUTING, {"track": src})
         enabled = any(d.get("dst") == dst for d in info.get("routes_to", []))
         return {"src": src, "dst": dst, "enabled": enabled}
+    if kind == "route_level":
+        src, dst = (int(x) for x in arg.split(":"))
+        return bridge.call(CMD_MIXER_ROUTE_LEVEL, {"src": src, "dst": dst})
     if kind == "pattern":
         # Single-pattern read: name + length (ticks/bars) + selection state.
         # Doubles as the rename/select rollback basis (restore = old name /

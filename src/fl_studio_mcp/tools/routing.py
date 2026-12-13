@@ -170,6 +170,30 @@ def register(mcp: FastMCP) -> None:
             build_restore=lambda b: {"command": protocol.CMD_MIXER_SET_ROUTE,
                                      "params": {"src": src, "dst": dst, "enabled": b["enabled"]}})
 
+    @mcp.tool(annotations={"title": "Set send level", **_WR})
+    def fl_set_route_level(
+        src: Annotated[int, Field(ge=0, description="Source mixer track.")],
+        dst: Annotated[int, Field(ge=0, description="Destination mixer track of an existing send.")],
+        level: Annotated[float, Field(ge=0.0, le=1.0, description="Normalized send level, 0.8 ~ 0 dB.")],
+    ) -> dict:
+        """Set the level of an existing send src -> dst, then VERIFY it landed.
+        Snapshot + readback; undo with fl_rollback_last_change."""
+        return safety.safe_write(
+            get_bridge(), tool="mixer_set_route_level", scope="route_level:%d:%d" % (src, dst),
+            command=protocol.CMD_MIXER_ROUTE_LEVEL,
+            params={"src": src, "dst": dst, "level": level},
+            verify_value=("level", level, 0.01),
+            build_restore=lambda b: {"command": protocol.CMD_MIXER_ROUTE_LEVEL,
+                                     "params": {"src": src, "dst": dst, "level": b["level"]}})
+
+    @mcp.tool(annotations={"title": "Get send level", **_RO})
+    def fl_get_route_level(
+        src: Annotated[int, Field(ge=0, description="Source mixer track.")],
+        dst: Annotated[int, Field(ge=0, description="Destination mixer track.")],
+    ) -> dict:
+        """Normalized level of the send src -> dst ({src, dst, level})."""
+        return get_bridge().call(protocol.CMD_MIXER_ROUTE_LEVEL, {"src": src, "dst": dst})
+
     @mcp.tool(annotations={"title": "Group tracks into a bus", **_WR})
     def fl_group_tracks(
         sources: Annotated[List[int], Field(description="Source mixer tracks to route into the bus.")],

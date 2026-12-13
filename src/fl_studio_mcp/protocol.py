@@ -150,6 +150,10 @@ CMD_MIXER_SET_ROUTE = "mixer_set_route"                # setRouteTo + afterRouti
 
 # Level awareness (read) -- meter peaks, meaningful only during playback
 CMD_MIXER_GET_PEAKS = "mixer_get_peaks"                # getTrackPeaks L/R/max
+CMD_MIXER_PEAKS_MANY = "mixer_peaks_many"              # getTrackPeaks max for several tracks
+
+# Send level of an existing route (setRouteToLevel / getRouteToLevel)
+CMD_MIXER_ROUTE_LEVEL = "mixer_route_level"            # set when "level" given, always reads back
 
 # Track / channel color (RGB int 0xRRGGBB). Set accepts r/g/b 0-255 (fresh) or
 # an explicit "color" int (rollback re-sends the exact int FL gave us).

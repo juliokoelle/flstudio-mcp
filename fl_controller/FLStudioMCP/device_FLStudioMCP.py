@@ -892,7 +892,7 @@ def _h_plugin_set_param(p):
 # -- Routing / grouping / cleanup READ surface (Slice 1, read-only) ----------
 
 def _route_level(src, dst):
-    fn = getattr(mixer, "getRouteSendLevel", None)
+    fn = getattr(mixer, "getRouteToLevel", None) or getattr(mixer, "getRouteSendLevel", None)
     if fn is None:
         return None
     try:
@@ -969,7 +969,28 @@ def _h_mixer_set_route(p):
             "enabled": bool(mixer.getRouteSendActive(src, dst))}
 
 
+def _h_mixer_route_level(p):
+    """Send level of the route src -> dst (normalized, 0.8 ~ 0 dB). Sets it
+    when "level" is given, then reads it back."""
+    src = int(p["src"])
+    dst = int(p["dst"])
+    if p.get("level") is not None:
+        mixer.setRouteToLevel(src, dst, float(p["level"]))
+    return {"src": src, "dst": dst, "level": _route_level(src, dst)}
+
+
 # -- Level awareness READ surface (peaks; meaningful only while playing) -----
+
+def _h_mixer_peaks_many(p):
+    """max(L,R) meter peak for several mixer tracks in one call (linear)."""
+    out = {}
+    for t in p.get("tracks", [])[:32]:
+        try:
+            out[str(int(t))] = round(float(mixer.getTrackPeaks(int(t), 2)), 5)
+        except Exception:
+            out[str(int(t))] = None
+    return {"peaks": out}
+
 
 def _h_mixer_get_peaks(p):
     """Meter peaks for a mixer track. mode 0=L, 1=R, 2=max(LR). Linear values
@@ -1630,6 +1651,8 @@ _HANDLERS = {
     "channel_routing_summary": _h_channel_routing_summary,
     "mixer_set_route": _h_mixer_set_route,
     "mixer_get_peaks": _h_mixer_get_peaks,
+    "mixer_peaks_many": _h_mixer_peaks_many,
+    "mixer_route_level": _h_mixer_route_level,
     "mixer_set_color": _h_mixer_set_color,
     "mixer_get_color": _h_mixer_get_color,
     "channel_set_color": _h_channel_set_color,

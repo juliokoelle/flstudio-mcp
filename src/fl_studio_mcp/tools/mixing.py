@@ -344,6 +344,14 @@ def register(mcp: FastMCP) -> None:
         stopped/silent. {track, playing, avg_db, peak_db}."""
         return levels.measure_track_level(get_bridge(), track, samples=samples)
 
+    @mcp.tool(annotations={"title": "Get meter peaks", **_RO})
+    def fl_get_meter_peaks(
+        tracks: Annotated[list[int], Field(min_length=1, max_length=32, description="Mixer tracks.")],
+    ) -> dict:
+        """Current max(L,R) meter peak per mixer track in ONE call, linear
+        (1.0 ~ 0 dBFS). Near zero while stopped. {peaks: {"<track>": float}}."""
+        return get_bridge().call(protocol.CMD_MIXER_PEAKS_MANY, {"tracks": [int(t) for t in tracks]})
+
     @mcp.tool(annotations={"title": "Apply a compression intent", **_WR})
     def fl_apply_compression_intent(
         track: Annotated[int, Field(ge=0)],
