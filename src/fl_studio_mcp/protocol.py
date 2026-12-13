@@ -102,6 +102,7 @@ CMD_RECORD = "record"
 CMD_GET_PLAY_STATE = "get_play_state"
 CMD_GET_SONG_POS = "get_song_position"
 CMD_SET_SONG_POS = "set_song_position"
+CMD_SONG_MODE = "song_mode"            # getLoopMode/setLoopMode: song (playlist) vs pattern
 
 # Project (Phase 1) -- aggregate read
 CMD_GET_PROJECT_STATE = "get_project_state"

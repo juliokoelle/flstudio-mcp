@@ -221,6 +221,13 @@ def register(mcp: FastMCP) -> None:
         """Return whether FL is currently playing and / or recording."""
         return _safe_call(protocol.CMD_GET_PLAY_STATE)
 
+    @mcp.tool(annotations={"title": "Song or pattern mode", "readOnlyHint": False,
+                           "destructiveHint": False, "idempotentHint": True, "openWorldHint": True})
+    def fl_set_song_mode(song: bool = True) -> dict:
+        """Switch transport between SONG mode (the playlist plays, song=True)
+        and PATTERN mode (song=False). Returns {song: bool}."""
+        return _safe_call(protocol.CMD_SONG_MODE, {"song": song})
+
     @mcp.tool(
         annotations={
             "title": "Get song position (beats)",
@@ -253,7 +260,7 @@ def _safe_call(command: str, params: dict | None = None):
     """Call the bridge and translate transport errors into MCP-friendly messages."""
     if command in (protocol.CMD_SET_TEMPO, protocol.CMD_SET_SONG_POS,
                    protocol.CMD_PLAY, protocol.CMD_STOP, protocol.CMD_TOGGLE_PLAY,
-                   protocol.CMD_RECORD):
+                   protocol.CMD_RECORD, protocol.CMD_SONG_MODE):
         preview = safety.preview_write(tool=command, command=command, params=params)
         if preview is not None:
             return preview

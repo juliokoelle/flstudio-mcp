@@ -57,3 +57,18 @@ async def test_get_route_level_and_peaks(monkeypatch, isolated):
     assert level.data == {'src': 2, 'dst': 6, 'level': 0.5}
     assert peaks.data == {'peaks': {'0': 0.25, '1': 0.25, '2': 0.25}}
     assert ('mixer_route_level', {'src': 2, 'dst': 6}) in bridge.calls
+
+
+@pytest.mark.asyncio
+async def test_song_mode(monkeypatch, isolated):
+    calls = []
+
+    class ModeBridge:
+        def call(self, command, params=None):
+            calls.append((command, dict(params or {})))
+            return {'song': True}
+    monkeypatch.setattr(connection, '_bridge', ModeBridge())
+    async with Client(build_server()) as client:
+        r = await client.call_tool('fl_set_song_mode', {'song': True})
+    assert r.data == {'song': True}
+    assert calls == [('song_mode', {'song': True})]

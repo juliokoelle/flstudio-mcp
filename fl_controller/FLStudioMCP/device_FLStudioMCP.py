@@ -425,6 +425,15 @@ def _h_get_play_state(params):
     return {"playing": _is_playing(), "recording": _is_recording()}
 
 
+def _h_song_mode(params):
+    """Song mode = the playlist plays (getLoopMode() == 1); pattern mode loops
+    the current pattern. setLoopMode() only toggles, so set when it differs."""
+    want = params.get("song")
+    if want is not None and bool(transport.getLoopMode()) != bool(want):
+        transport.setLoopMode()
+    return {"song": bool(transport.getLoopMode())}
+
+
 _SONGLENGTH_MS = 0
 _SONGLENGTH_ABSTICKS = 2
 
@@ -1626,6 +1635,7 @@ _HANDLERS = {
     "toggle_play": _h_toggle_play,
     "record": _h_record,
     "get_play_state": _h_get_play_state,
+    "song_mode": _h_song_mode,
     "get_song_position": _h_get_song_pos,
     "set_song_position": _h_set_song_pos,
     "get_project_state": _h_get_project_state,
